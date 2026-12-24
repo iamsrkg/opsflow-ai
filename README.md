@@ -1,4 +1,4 @@
-# OpsFlow AI — AI-assisted business operations and workflow platform
+# OpsFlow AI: AI-assisted business operations and workflow platform
 
 [![CI](https://github.com/iamsrkg/opsflow-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/iamsrkg/opsflow-ai/actions/workflows/ci.yml)
 
@@ -14,7 +14,7 @@ One click starts the whole system (dashboard, Spring Boot backend, PostgreSQL wi
 
 **Dashboard preview, no login:** https://iamsrkg.github.io/opsflow-ai/ shows the dashboard on its own with sample data. No backend is connected to that page, and a banner on it says so.
 
-There is no permanently hosted copy of the backend; the Codespaces button and Docker Compose are the two ways to use the real thing.
+There is no permanently hosted copy of the backend; the Codespaces button and Docker Compose are the two ways to use the real thing. [`render.yaml`](render.yaml) can deploy the backend to Render's free plan (in-memory database, rule-based recommendations, no Kafka or Redis), and setting the `OPSFLOW_API_BASE` repository variable points the Pages dashboard at it.
 
 **In one sentence:** OpsFlow AI is the system an operations team would use to handle customer problems, where every problem follows fixed steps, software suggests the fix, and a person approves it.
 
@@ -46,7 +46,7 @@ It is a demonstration project, not a product with users. I chose operations supp
 | Cache store | Redis 7 with a Lua script | Rate limiting only |
 | Security | Spring Security, JWT (jjwt), BCrypt, five roles | Sign-in and what each role may do |
 | AI | Retrieval-augmented generation: an embedding model for search and a language model for the recommendation, both run locally in Ollama (or any OpenAI-compatible API); keyword rules and feature hashing as the no-model default and fallback | Finding the right runbook and recommending an action |
-| Dashboard | React 18, TypeScript, Vite, served by Nginx | Requests, investigations, approvals and the event counts |
+| Dashboard | React 19, TypeScript, Vite, served by Nginx | Requests, investigations, approvals and the event counts |
 | Tests | JUnit 5, MockMvc, Mockito, Testcontainers, embedded Kafka, k6, an evaluation set | 50 automated tests, the load test and the AI evaluation |
 | Packaging and running | Docker (multi-stage builds), Docker Compose, Kubernetes (kustomize), GitHub Codespaces | One command or one click to start everything |
 | CI | GitHub Actions, kind | Tests, a full-stack smoke test, a Kubernetes deployment test, a dev-container check |
@@ -341,6 +341,8 @@ backend/src/main/java/com/opsflow/
   knowledge/     runbooks, embeddings, the two vector indexes
   ratelimit/     the Redis rate limiter and its filter
   analytics/     dashboard numbers
+  config/        Kafka and HTTP client setup, demo users and runbooks seeded at start
+  shared/        response envelope, base entity, correlation-id filter, error handling
 backend/src/main/resources/db/migration/   Flyway migrations
 frontend/        React dashboard, Dockerfile, nginx config
 docker-compose.yml   the whole stack
@@ -350,7 +352,10 @@ eval/                AI evaluation: questions, expected answers, and the runner
 docker-compose.ai.yml adds a local embedding model and language model (Ollama)
 k8s/                 Kubernetes manifests (kustomize)
 load-tests/          k6 load test and its runner
-docs/            architecture, decisions, failure scenarios, API
+infrastructure/      PostgreSQL, Kafka, Redis, Prometheus and Grafana only, for running the backend from an IDE
+.devcontainer/       the Codespaces setup behind the one-click demo
+render.yaml          Render Blueprint for a free-plan demo backend
+docs/                architecture, decisions, failure scenarios, API
 ```
 
 ## Design notes
@@ -359,6 +364,10 @@ docs/            architecture, decisions, failure scenarios, API
 - [Decisions](docs/DECISIONS.md): why the outbox, why idempotent consumers, why the AI can only recommend, and what each choice costs
 - [What happens when things fail](docs/FAILURE_SCENARIOS.md): each failure, what the system does, and the test that shows it
 - [API](docs/API.md): endpoints, roles, status codes and the event format
+
+## Author
+
+Sudheer Kumar Gupta, backend engineer in Bangkok · [Portfolio](https://iamsrkg.github.io/portfolio/) · [GitHub](https://github.com/iamsrkg) · [LinkedIn](https://www.linkedin.com/in/iamsrkg)
 
 ## License
 
