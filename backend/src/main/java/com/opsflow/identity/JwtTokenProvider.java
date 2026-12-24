@@ -25,6 +25,17 @@ public class JwtTokenProvider {
     @Value("${opsflow.security.jwt.refresh-expiration-ms:604800000}")
     private long refreshExpirationMs;
 
+    /**
+     * Accept only compact signed tokens (header.payload.signature). Encrypted tokens (JWE, five parts) are
+     * rejected before parsing: this service never issues them, and JJWT up to 0.13.0 can be made to inflate a
+     * compressed JWE without limit (GHSA-j78m-9g88-c867).
+     */
+    static void requireSignedCompactToken(String token) {
+        if (token == null || token.chars().filter(c -> c == '.').count() != 2) {
+            throw new MalformedJwtException("Only signed compact tokens are accepted");
+        }
+    }
+
     private SecretKey getSigningKey() {
         byte[] keyBytes = Decoders.BASE64.decode(jwtSecret);
         return Keys.hmacShaKeyFor(keyBytes);
@@ -59,6 +70,7 @@ public class JwtTokenProvider {
     }
 
     public String getUsernameFromToken(String token) {
+        requireSignedCompactToken(token);
         Claims claims = Jwts.parser()
                 .verifyWith(getSigningKey())
                 .build()
@@ -70,6 +82,7 @@ public class JwtTokenProvider {
 
     public boolean validateToken(String authToken) {
         try {
+            requireSignedCompactToken(authToken);
             Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(authToken);
             return true;
         } catch (JwtException | IllegalArgumentException e) {
